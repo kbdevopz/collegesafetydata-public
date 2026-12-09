@@ -71,7 +71,9 @@
    * Colour tokens, as "R G B" (tailwind.config.js). Light: warm white paper,
    * slate ink, one blue accent. Dark: a deep slate, not black, with lighter
    * ink and a lighter accent; every text pair is at least 4.5:1 and every
-   * control border at least 3:1 on the backgrounds it is used on.
+   * control border at least 3:1 on the backgrounds it is used on. The band is
+   * the home masthead's tint; the brand pair is the logo mark's gradient, a little
+   * brighter on the dark page.
    */
   :root {
     --paper: 251 251 250;
@@ -88,6 +90,9 @@
     --accent-tint: 230 238 247;
     --attention: 138 83 0;
     --danger: 163 40 44;
+    --band: 240 244 249;
+    --brand-from: 37 99 235;
+    --brand-to: 30 64 175;
     --header-h: 3.5rem;
     color-scheme: light;
   }
@@ -106,6 +111,9 @@
     --accent-tint: 27 42 59;
     --attention: 226 177 90;
     --danger: 241 156 156;
+    --band: 22 30 40;
+    --brand-from: 59 130 246;
+    --brand-to: 29 78 216;
     color-scheme: dark;
   }
 
@@ -184,9 +192,9 @@
   .link {
     @apply text-accent underline decoration-accent/50 decoration-1 underline-offset-[3px] hover:text-accent-strong hover:decoration-current;
   }
-  /* A name in a table or list: ink, with a light underline that darkens on hover */
+  /* A name in a table or list: accent, with a light underline that firms up on hover and focus */
   .link-name {
-    @apply text-ink font-semibold underline decoration-rule-strong/60 decoration-1 underline-offset-[3px] hover:text-accent hover:decoration-current;
+    @apply text-accent font-semibold underline decoration-accent/30 decoration-1 underline-offset-[3px] hover:text-accent-strong hover:decoration-current focus-visible:decoration-current;
   }
 
   /* Controls: one family (height, border, radius, type) */
@@ -210,7 +218,7 @@
     @apply inline-flex h-9 items-center justify-center gap-2 rounded border border-rule-strong bg-surface px-3.5 text-ui font-semibold text-ink hover:bg-subtle disabled:cursor-not-allowed disabled:border-rule disabled:text-ink-3 disabled:hover:bg-surface;
   }
   .btn-primary {
-    @apply btn border-ink bg-ink text-paper hover:bg-ink-2 hover:border-ink-2 disabled:bg-surface;
+    @apply btn border-accent bg-accent text-paper hover:bg-accent-strong hover:border-accent-strong disabled:bg-surface;
   }
 
   /* Two or more mutually exclusive buttons (aria-pressed) */
@@ -221,7 +229,7 @@
     @apply min-h-[2rem] rounded-sm px-3 text-meta font-semibold text-ink-2 hover:text-ink disabled:cursor-not-allowed disabled:text-ink-3 disabled:hover:text-ink-3;
   }
   .segmented > button[aria-pressed='true'] {
-    @apply bg-ink text-paper hover:text-paper;
+    @apply bg-accent text-paper hover:text-paper;
   }
 
   /* A filter button (aria-pressed) */
@@ -229,7 +237,7 @@
     @apply inline-flex min-h-[1.75rem] items-center rounded-sm border border-rule-strong bg-surface px-2.5 text-meta text-ink-2 hover:text-ink;
   }
   .chip[aria-pressed='true'] {
-    @apply border-ink bg-ink text-paper hover:text-paper;
+    @apply border-accent bg-accent text-paper hover:text-paper;
   }
 
   /*

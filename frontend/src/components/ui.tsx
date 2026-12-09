@@ -2,9 +2,33 @@
  * Small shared pieces of the site's design (tokens and classes in
  * src/index.css and tailwind.config.js).
  */
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Check, ChevronRight, GitCompare, Loader2 } from 'lucide-react'
 import { cn } from '../lib/utils'
+
+/**
+ * The site's mark: a white shield with a check on a blue rounded square (the
+ * same drawing as public/favicon.svg). Decorative; the name beside it is the
+ * text. Size it with `className` (h-8 w-8).
+ */
+export function LogoMark({ className }: { className?: string }) {
+  const id = `logo-${useId().replace(/:/g, '')}`
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" className={cn('flex-shrink-0', className)}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" style={{ stopColor: 'rgb(var(--brand-from))' }} />
+          <stop offset="1" style={{ stopColor: 'rgb(var(--brand-to))' }} />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="7" fill={`url(#${id})`} />
+      <g fill="none" stroke="white" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M16 5.75c-2.4 1.35-5 2.05-8 2.2v6.6c0 4.75 3.2 8.7 8 10.7 4.8-2 8-5.95 8-10.7v-6.6c-3-.15-5.6-.85-8-2.2Z" />
+        <path d="m12.25 15.25 2.75 2.75 4.75-5.5" />
+      </g>
+    </svg>
+  )
+}
 
 /** A page's title, with an optional lede under it; `children` go below. */
 export function PageHeader({

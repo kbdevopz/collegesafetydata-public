@@ -1020,7 +1020,7 @@ export default function Compare() {
               >
                 {swatch(index)}
                 <div>
-                  <div className="font-semibold text-ink underline decoration-rule-strong/60 underline-offset-[3px] group-hover:text-accent group-hover:decoration-current">
+                  <div className="font-semibold text-accent underline decoration-accent/30 underline-offset-[3px] group-hover:text-accent-strong group-hover:decoration-current group-focus-visible:decoration-current">
                     {profile.name}
                   </div>
                   <div className="text-meta text-ink-2">

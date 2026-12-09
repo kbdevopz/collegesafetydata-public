@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Outlet, Link, useLocation } from 'react-router-dom'
-import { Sun, Moon, Monitor, Menu, X } from 'lucide-react'
+import { BarChart3, BookOpen, GitCompare, Info, Mail, Sun, Moon, Monitor, Menu, X } from 'lucide-react'
 import { cn } from './lib/utils'
 import { useTheme } from './hooks/useTheme'
 import ErrorBoundary from './components/ErrorBoundary'
+import { LogoMark } from './components/ui'
 import { useBuildInfo } from './lib/build'
 
 export default function App() {
@@ -31,11 +32,11 @@ export default function App() {
   const ThemeIcon = theme === 'system' ? Monitor : theme === 'dark' ? Moon : Sun
 
   const navLinks = [
-    { path: '/', label: 'Rankings' },
-    { path: '/compare', label: 'Compare' },
-    { path: '/about', label: 'About' },
-    { path: '/methodology', label: 'Methodology' },
-    { path: '/contact', label: 'Contact' },
+    { path: '/', label: 'Rankings', icon: BarChart3 },
+    { path: '/compare', label: 'Compare', icon: GitCompare },
+    { path: '/about', label: 'About', icon: Info },
+    { path: '/methodology', label: 'Methodology', icon: BookOpen },
+    { path: '/contact', label: 'Contact', icon: Mail },
   ]
 
   // Skip link: focus the main content (which scrolls it into view) without
@@ -63,6 +64,7 @@ export default function App() {
           <div className="flex h-header items-center justify-between gap-4">
             {/* Wordmark */}
             <Link to="/" className="flex min-h-[2.5rem] min-w-0 items-center gap-3 text-ink hover:text-ink-2">
+              <LogoMark className="-mr-0.5 h-8 w-8" />
               <span className="font-serif text-[1.1875rem] font-semibold leading-none tracking-[-0.005em]">
                 CollegeSafetyData
               </span>
@@ -75,7 +77,7 @@ export default function App() {
             <div className="flex items-center gap-1">
               {/* Desktop Navigation */}
               <nav className="hidden lg:flex items-stretch self-stretch gap-1">
-                {navLinks.map(({ path, label }) => {
+                {navLinks.map(({ path, label, icon: Icon }) => {
                   const current = location.pathname === path
                   return (
                     <Link
@@ -83,12 +85,17 @@ export default function App() {
                       to={path}
                       aria-current={current ? 'page' : undefined}
                       className={cn(
-                        'flex h-header items-center border-b-2 px-3 text-ui',
+                        'group flex h-header items-center gap-1.5 border-b-2 px-3 text-ui',
                         current
                           ? 'border-accent font-semibold text-ink'
                           : 'border-transparent text-ink-2 hover:text-ink hover:border-rule-strong'
                       )}
                     >
+                      <Icon
+                        className={cn('h-4 w-4 flex-shrink-0', current ? 'text-accent' : 'text-ink-3 group-hover:text-ink-2')}
+                        strokeWidth={1.75}
+                        aria-hidden="true"
+                      />
                       {label}
                     </Link>
                   )
@@ -126,7 +133,7 @@ export default function App() {
           {/* Mobile Menu Dropdown */}
           {isMobileMenuOpen && (
             <div className="lg:hidden border-t border-rule py-2">
-              {navLinks.map(({ path, label }) => {
+              {navLinks.map(({ path, label, icon: Icon }) => {
                 const current = location.pathname === path
                 return (
                   <Link
@@ -134,12 +141,17 @@ export default function App() {
                     to={path}
                     aria-current={current ? 'page' : undefined}
                     className={cn(
-                      'flex items-center border-l-2 px-3 py-2.5 text-body',
+                      'flex items-center gap-3 border-l-2 px-3 py-2.5 text-body',
                       current
                         ? 'border-accent font-semibold text-ink'
                         : 'border-transparent text-ink-2 hover:text-ink hover:bg-subtle'
                     )}
                   >
+                    <Icon
+                      className={cn('h-[1.125rem] w-[1.125rem] flex-shrink-0', current ? 'text-accent' : 'text-ink-3')}
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
                     {label}
                   </Link>
                 )
@@ -241,6 +253,7 @@ export default function App() {
 
           <div className="mt-8 flex flex-col gap-3 border-t border-rule pt-5 sm:flex-row sm:items-baseline sm:justify-between">
             <p className="text-meta text-ink-3">
+              <LogoMark className="mr-2 inline-block h-5 w-5 align-[-0.3125rem]" />
               <span className="font-semibold text-ink-2">CollegeSafetyData.org</span>
               <span className="mx-2">&middot;</span>
               A public transparency tool

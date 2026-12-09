@@ -34,6 +34,11 @@ export default {
         },
         attention: v('attention'), // flags that question a figure (with an icon, never alone)
         danger: v('danger'), // load errors
+        band: v('band'), // the home page's masthead
+        brand: {
+          from: v('brand-from'), // the logo mark's gradient, light end
+          to: v('brand-to'), // and dark end
+        },
         // Tailwind's gray and the old primary scale, mapped onto the same
         // neutrals and accent, for code that still names them
         gray: {

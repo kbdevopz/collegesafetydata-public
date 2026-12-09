@@ -204,11 +204,11 @@ export default function RatePanel({
 
       {win?.status === 'rated' && (
         <>
-          <div className="grid grid-cols-1 border-t border-rule lg:grid-cols-3">
-            {main.map((code, i) => (
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+            {main.map((code) => (
               <section
                 key={code}
-                className={cn('min-w-0 py-6', i > 0 && 'border-t border-rule lg:border-t-0 lg:border-l lg:pl-6', i < main.length - 1 && 'lg:pr-6')}
+                className="min-w-0 rounded-md border border-rule bg-surface p-4 sm:p-5"
               >
                 {block(code, 3)}
               </section>

@@ -254,7 +254,13 @@ export default function SchoolSearch({ className, variant = 'header', compareSch
         className
       )}>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+          <Search
+            className={cn(
+              'pointer-events-none absolute top-1/2 -translate-y-1/2 text-ink-3',
+              compact ? 'left-3 h-4 w-4' : 'left-3.5 h-[1.125rem] w-[1.125rem]'
+            )}
+            aria-hidden="true"
+          />
           <input
             ref={inputRef}
             type="text"
@@ -266,8 +272,8 @@ export default function SchoolSearch({ className, variant = 'header', compareSch
             onBlur={() => setTimeout(() => setIsFocused(false), 150)}
             placeholder="Search for any school..."
             className={cn(
-              'control w-full pl-9 pr-10',
-              compact ? 'h-9' : 'h-11 text-body'
+              'control w-full pr-10',
+              compact ? 'h-9 pl-9' : 'h-12 rounded-md pl-10 text-body focus:border-accent focus-visible:outline-offset-1'
             )}
           />
           {loading && (

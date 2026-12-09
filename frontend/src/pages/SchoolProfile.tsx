@@ -367,6 +367,7 @@ export default function SchoolProfile() {
     )
   }
 
+  const statPanel = 'rounded-md border border-rule bg-surface px-4 py-3.5'
   const statLabel = 'text-meta text-ink-3'
   const statSub = 'mt-1 text-meta text-ink-2'
   const statFigure = 'tabular mt-1 text-figure font-semibold text-ink'
@@ -581,8 +582,8 @@ export default function SchoolProfile() {
         )}
         {!showRate && (<>
         {/* Summary figures */}
-        <div className="grid grid-cols-1 border-y border-rule sm:grid-cols-2 lg:grid-cols-4">
-          <div className="border-b border-rule py-4 sm:pr-6 lg:border-b-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={statPanel}>
             <div className={statLabel}>
               {selectionLabel(selectedOffense)} ({selectedYear})
             </div>
@@ -605,7 +606,7 @@ export default function SchoolProfile() {
             )}
           </div>
 
-          <div className="border-b border-rule py-4 sm:border-l sm:pl-6 lg:border-b-0 lg:pr-6">
+          <div className={statPanel}>
             <div className={statLabel}>Most Common Criminal Offense</div>
             <div className={statText}>
               {selectedYearTopOffense.offense || 'None'}
@@ -617,7 +618,7 @@ export default function SchoolProfile() {
             </div>
           </div>
 
-          <div className="border-b border-rule py-4 sm:border-b-0 sm:pr-6 lg:border-l lg:pl-6">
+          <div className={statPanel}>
             <div className={statLabel}>Data Coverage</div>
             <div className={cn(statText, 'tabular')}>
               {chartYears.length > 0
@@ -634,7 +635,7 @@ export default function SchoolProfile() {
             )}
           </div>
 
-          <div className="py-4 sm:border-l sm:pl-6">
+          <div className={statPanel}>
             <div className={statLabel}>Categories ({selectedYear})</div>
             <div className={statFigure}>
               {selectedYearOffenseBreakdown.length}

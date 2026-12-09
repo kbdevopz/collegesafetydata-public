@@ -277,7 +277,7 @@ export default function Rankings() {
                 to={`/school/${info.row.original.unitid}`}
                 className="group inline-block py-0.5"
               >
-                <span className="link-name group-hover:text-accent group-hover:decoration-current">
+                <span className="link-name group-hover:text-accent-strong group-hover:decoration-current group-focus-visible:decoration-current">
                   {info.row.original.campus ?? info.getValue()}
                 </span>
                 {info.row.original.branch && !info.row.original.campus && (
@@ -417,25 +417,27 @@ export default function Rankings() {
   return (
     <div>
       {/* Masthead */}
-      <section className="wrap pt-8 pb-5 sm:pt-10 sm:pb-6">
-        <h1 className="h1">
-          Campus Crime Statistics
-        </h1>
-        <p className="lede mt-2">
-          Explore safety data for{' '}
-          <span className="tabular font-semibold text-ink">
-            {formatNumber(totalSchoolCount)}
-          </span>{' '}
-          college campuses
-        </p>
+      <section className="border-b border-rule bg-band">
+        <div className="wrap pt-8 pb-7 sm:pt-10 sm:pb-8">
+          <h1 className="h1">
+            Campus Crime Statistics
+          </h1>
+          <p className="lede mt-2">
+            Explore safety data for{' '}
+            <span className="tabular font-semibold text-ink">
+              {formatNumber(totalSchoolCount)}
+            </span>{' '}
+            college campuses
+          </p>
 
-        {/* Hero Search */}
-        <div className="mt-5">
-          <SchoolSearch
-            variant="hero"
-            compareSchools={compareSchools.map(s => s.unitid)}
-            onToggleCompare={toggleCompare}
-          />
+          {/* Hero Search */}
+          <div className="mt-5">
+            <SchoolSearch
+              variant="hero"
+              compareSchools={compareSchools.map(s => s.unitid)}
+              onToggleCompare={toggleCompare}
+            />
+          </div>
         </div>
       </section>
 
@@ -702,7 +704,7 @@ export default function Rankings() {
                     {/* The name's link covers the whole card (its ::after), so the
                         card is one tap target and the note button can sit beside
                         the name without being inside the link */}
-                    <div className="relative flex min-w-0 flex-1 gap-3 py-3 pr-2 hover:bg-subtle">
+                    <div className="group relative flex min-w-0 flex-1 gap-3 py-3 pr-2 hover:bg-subtle">
                       <span className="tabular w-8 flex-shrink-0 pt-px text-right text-meta text-ink-3">
                         {item.rank}
                       </span>
@@ -710,7 +712,7 @@ export default function Rankings() {
                         <span className="min-w-0 font-semibold text-ink">
                           <Link
                             to={`/school/${item.unitid}`}
-                            className="after:absolute after:inset-0 focus:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+                            className="text-accent decoration-1 underline-offset-[3px] group-hover:text-accent-strong group-hover:underline after:absolute after:inset-0 focus:outline-none focus-visible:underline focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
                           >
                             {item.campus ?? item.name}
                           </Link>
