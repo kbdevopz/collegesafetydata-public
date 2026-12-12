@@ -72,3 +72,6 @@ jobs:
 
       - name: Test the upstream check (offline)
         run: python -I -B -m unittest discover -s etl/tests
+
+      - name: Independent rate recount (Stage 2)
+        run: python -I -B etl/independent_recount.py --stage 2

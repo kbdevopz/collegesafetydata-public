@@ -82,6 +82,7 @@ python 04_create_aggregates.py
 python 05_generate_json.py
 python 06_validate.py
 python 07_comprehensive_audit.py
+python independent_recount.py         # standalone recount from raw DOE zips and published downloads
 cp ../data/qa/comprehensive_audit.json ../frontend/public/audit.json  # the audit the Methodology page offers
 ```
 
