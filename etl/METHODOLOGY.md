@@ -772,7 +772,7 @@ build are named below by the field that holds them, in `metadata.json`
     campuses of different institutions report the same on-campus incidents,
     the incidents cannot be divided among the institutions' students. Per
     year, a shared site is a connected group of campuses of two or more
-    institutions joined by any of: an identical copy (a shadow block, other
+    institutions joined by any of: an identical copy (an on-campus shadow block, other
     than two IDs of one campus); a near-copy (`sharedNear`: two counting
     campuses of different institutions in one state, or in two states when
     every on-campus cell is equal, where the campus with the smaller
@@ -1336,6 +1336,23 @@ figures with their own implementation of the rules (nothing of
     rate rule 16. Campus-years it finds in neither reference file are a
     warning, never a failure (`details.unreviewed`).
 
+### Independent recount (`independent_recount.py`)
+
+Because `07_comprehensive_audit.py` starts from the pipeline's curated tables
+and does not re-read the raw DOE files, `etl/independent_recount.py` runs as a
+standalone check that imports nothing from the pipeline:
+
+- **Stage 1 (raw DOE counts):** reads the raw `CrimeYYYYSAS.zip` files directly
+  using the release-selection and known-defect rules above and verifies every
+  campus-year (`downloads/campus-years.csv`, including `doe_release`) and every
+  nonzero count cell (`downloads/counts-YYYY.csv`).
+- **Stage 2 (published rates):** independently recomputes 3-year institution
+  rates, intervals, national and peer rates, verdicts, and list positions and
+  rank ranges from `downloads/campus-years.csv`, `downloads/counts-YYYY.csv`,
+  `metadata.json` (`rateRules`) and the cited reference lists in
+  `etl/reference/`, and compares them against every `rates/{y0}-{y1}-{code}.json`
+  file. Stage 2 also runs in CI on every change.
+
 ## Downloads and build identifier
 
 `05_generate_json.py` also writes `downloads/campus-years.csv` and one
@@ -1362,6 +1379,7 @@ steps in this order (README, "Full ETL Pipeline"):
 - `05_generate_json.py`: site JSON and the CSV downloads; it runs `rates.py`, which makes the rate windows, intervals, comparisons, lists, unusual-year flags and single-year rates
 - `06_validate.py`: checks of the generated files
 - `07_comprehensive_audit.py`: the audit published as `audit.json`
+- `independent_recount.py`: standalone recount of raw DOE zips and published rates (imports nothing from the pipeline)
 
 ## Contact
 
