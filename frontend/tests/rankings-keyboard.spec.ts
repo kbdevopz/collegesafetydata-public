@@ -64,3 +64,14 @@ for (const [width, height] of SIZES) {
     expect(now.label).toBe(label.replace(/^Add /, 'Remove ').replace(/ to comparison$/, ' from comparison'))
   })
 }
+
+test('sortable table headers are keyboard buttons with aria-sort', async ({ page }) => {
+  await openRankings(page, 1366, 900)
+  const schoolHeader = page.locator('th', { hasText: 'School' }).first()
+  await expect(schoolHeader).toHaveAttribute('aria-sort', 'none')
+  const sortBtn = schoolHeader.getByRole('button')
+  await sortBtn.focus()
+  await page.keyboard.press('Enter')
+  const after = await schoolHeader.getAttribute('aria-sort')
+  expect(['ascending', 'descending']).toContain(after)
+})

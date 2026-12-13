@@ -231,6 +231,32 @@ class UpstreamOnlyTest(unittest.TestCase):
     def test_modes_exclusive(self):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             chk.main(["--upstream-only", "--local-only"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            chk.main(["--live-only", "--local-only"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            chk.main(["--live-only", "--upstream-only"])
+
+    def test_live_only_modes(self):
+        def run_live(fake_check_release):
+            out = io.StringIO()
+            chk.findings.clear()
+            chk.REMOVED_UNSURE = False
+            with mock.patch.object(chk, "check_release", fake_check_release):
+                with contextlib.redirect_stdout(out):
+                    code = chk.main(["--live-only"])
+            return code, out.getvalue()
+
+        code, out = run_live(lambda: None)
+        self.assertEqual(code, 0, out)
+        self.assertIn("RESULT: Both live sites serve the committed build", out)
+
+        code, out = run_live(lambda: chk.report("CHANGED", "stale file on host"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("changed or stale item(s) on the live sites", out)
+
+        code, out = run_live(lambda: chk.report("ERROR", "network error"))
+        self.assertEqual(code, 2, out)
+        self.assertIn("live status is UNKNOWN", out)
 
 
 if __name__ == "__main__":
