@@ -55,6 +55,22 @@ jobs:
           test "$count" -le 20000
           test -f dist/_worker.js && test -f dist/_routes.json
 
+      - name: Install Playwright Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run frontend unit and browser tests
+        working-directory: frontend
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          BASE_URL=http://localhost:4173 npx playwright test
+
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
