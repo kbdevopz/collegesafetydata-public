@@ -1,0 +1,62 @@
+name: Live site check
+
+# Once a week (and on demand): verify that both live sites
+# (collegesafetydata.org and collegesafetydata.com) serve every file listed in
+# the committed build record (frontend/public/data/build_inputs.json), its
+# audit.json, and none of the retired files from earlier builds in git history.
+
+on:
+  schedule:
+    - cron: '17 14 * * 0'  # Sundays, 14:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site-check
+  cancel-in-progress: false
+
+jobs:
+  live:
+    name: Verify live sites against build record
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install the packages the checker imports (versions from etl/requirements.txt)
+        run: |
+          grep -E '^(requests|pandas|numpy|tqdm)==' etl/requirements.txt > "$RUNNER_TEMP/live-requirements.txt"
+          test "$(wc -l < "$RUNNER_TEMP/live-requirements.txt")" -eq 4
+          python -m pip install -r "$RUNNER_TEMP/live-requirements.txt"
+
+      - name: Check both live sites
+        run: |
+          code=0
+          python -I -B etl/00_check_for_updates.py --live-only > "$RUNNER_TEMP/live.txt" 2>&1 || code=$?
+          cat "$RUNNER_TEMP/live.txt"
+          case $code in
+            0) title="Both live sites match the committed build" ;;
+            1) title="Live site mismatch or stale files detected" ;;
+            2) title="Live site check could not be completed" ;;
+            *) title="Live site check failed (exit $code)" ;;
+          esac
+          {
+            echo "## $title"
+            echo
+            echo '```'
+            tail -n 120 "$RUNNER_TEMP/live.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            echo "::error title=$title::See the job summary."
+            exit "$code"
+          fi
