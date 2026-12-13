@@ -1,83 +1,51 @@
 import { test, expect } from '@playwright/test'
 
+const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4173'
+if (process.env.PLAYWRIGHT_CHROMIUM_PATH) {
+  test.use({ launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } })
+}
+
 test.describe('Theme Toggle', () => {
-  test('clicking dark mode should change body background', async ({ page }) => {
-    await page.goto('http://localhost:5175')
+  test('toggling .dark class changes body background color', async ({ page }) => {
+    await page.goto(`${BASE_URL}/`)
     await page.waitForLoadState('networkidle')
 
-    // Clear any stored theme preference
-    await page.evaluate(() => localStorage.removeItem('theme'))
-
-    // Get initial body background (should be light)
-    const initialBg = await page.evaluate(() => {
+    const lightBg = await page.evaluate(() => {
+      localStorage.removeItem('theme')
       document.documentElement.classList.remove('dark')
       return window.getComputedStyle(document.body).backgroundColor
     })
-    console.log('Initial (light mode) bg:', initialBg)
 
-    // Add dark class
-    await page.evaluate(() => {
-      document.documentElement.classList.add('dark')
-    })
-    // Wait for transition (duration-200 = 200ms)
-    await page.waitForTimeout(300)
-
-    // Get dark mode background
     const darkBg = await page.evaluate(() => {
+      document.documentElement.classList.add('dark')
       return window.getComputedStyle(document.body).backgroundColor
     })
-    console.log('After adding .dark class:', darkBg)
 
-    // Verify background changed
-    const backgroundChanged = initialBg !== darkBg
-    console.log('Background changed:', backgroundChanged)
-
-    // Check for expected values
-    // Light: rgb(249, 250, 251) = gray-50
-    // Dark: rgb(3, 7, 18) = gray-950
-    expect(initialBg).toBe('rgb(249, 250, 251)')
-    expect(darkBg).toBe('rgb(3, 7, 18)')
+    expect(lightBg).toBe('rgb(251, 251, 250)')
+    expect(darkBg).toBe('rgb(17, 19, 21)')
   })
 
-  test('clicking theme toggle button changes colors', async ({ page }) => {
-    await page.goto('http://localhost:5175')
+  test('theme toggle button switches between light and dark mode', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('theme', 'light')
+    })
+    await page.setViewportSize({ width: 1366, height: 900 })
+    await page.goto(`${BASE_URL}/`)
     await page.waitForLoadState('networkidle')
 
-    // Force light mode first
-    await page.evaluate(() => {
-      localStorage.setItem('theme', 'light')
-      document.documentElement.classList.remove('dark')
-    })
-    await page.waitForTimeout(200)
+    const lightBg = await page.evaluate(() => window.getComputedStyle(document.body).backgroundColor)
+    expect(lightBg).toBe('rgb(251, 251, 250)')
 
-    const lightBg = await page.evaluate(() =>
-      window.getComputedStyle(document.body).backgroundColor
-    )
-    console.log('Light mode bg:', lightBg)
+    const toggle = page.locator('button[aria-label^="Theme:"]').first()
+    await expect(toggle).toBeVisible()
+    await toggle.click()
 
-    // Find and click the Dark button
-    const darkButton = page.getByRole('button', { name: 'Dark' })
-    if (await darkButton.isVisible()) {
-      await darkButton.click()
-      await page.waitForTimeout(200)
+    const afterToggle = await page.evaluate(() => ({
+      bg: window.getComputedStyle(document.body).backgroundColor,
+      hasDarkClass: document.documentElement.classList.contains('dark'),
+    }))
 
-      const afterDarkClick = await page.evaluate(() => ({
-        bg: window.getComputedStyle(document.body).backgroundColor,
-        hasDarkClass: document.documentElement.classList.contains('dark'),
-      }))
-      console.log('After clicking Dark button:', afterDarkClick)
-
-      // Background should change
-      expect(afterDarkClick.hasDarkClass).toBe(true)
-      expect(afterDarkClick.bg).toBe('rgb(3, 7, 18)')
-    } else {
-      console.log('Dark button not found, looking for other theme controls...')
-      // Try finding theme toggle by other means
-      const themeButtons = await page.locator('button').all()
-      for (const btn of themeButtons) {
-        const text = await btn.textContent()
-        console.log('Button:', text)
-      }
-    }
+    expect(afterToggle.hasDarkClass).toBe(true)
+    expect(afterToggle.bg).toBe('rgb(17, 19, 21)')
   })
 })
