@@ -262,8 +262,10 @@ export default function Rankings() {
       columnHelper.accessor('rank', {
         header: 'Rank',
         cell: (info) => (
-          // The published rank by count (ties share a rank)
-          <span className="text-ink-3">#{info.getValue()}</span>
+          // The published rank by count (ties share a rank); hidden on rows flagged high for size
+          info.row.original.highForSize !== null
+            ? <span className="text-ink-3" aria-label="Rank hidden for flagged count">—</span>
+            : <span className="text-ink-3">#{info.getValue()}</span>
         ),
         size: 80,
       }),
@@ -705,8 +707,11 @@ export default function Rankings() {
                         card is one tap target and the note button can sit beside
                         the name without being inside the link */}
                     <div className="group relative flex min-w-0 flex-1 gap-3 py-3 pr-2 hover:bg-subtle">
-                      <span className="tabular w-8 flex-shrink-0 pt-px text-right text-meta text-ink-3">
-                        {item.rank}
+                      <span
+                        className="tabular w-8 flex-shrink-0 pt-px text-right text-meta text-ink-3"
+                        aria-label={item.highForSize !== null ? 'Rank hidden for flagged count' : undefined}
+                      >
+                        {item.highForSize !== null ? '—' : item.rank}
                       </span>
                       <div className="min-w-0">
                         <span className="min-w-0 font-semibold text-ink">
