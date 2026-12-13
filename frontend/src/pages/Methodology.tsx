@@ -2054,8 +2054,12 @@ export default function Methodology() {
             </p>
 
             <p className="text-ink-2 mb-6">
-              The audit compares the published files with the pipeline's own tables; it does not re-read the
-              Department of Education's source files. The{' '}
+              The published <code>audit.json</code> compares the site files with the pipeline's own tables rather
+              than re-reading the Department of Education's source files. Alongside it, a standalone verification
+              script (<code>etl/independent_recount.py</code>, which imports nothing from the pipeline) re-reads the
+              raw Department of Education release zips directly to check every published campus-year and count cell,
+              and independently recomputes the 3-year institution rates, intervals, verdicts, and rank ranges from
+              the published downloads. The{' '}
               <a href="/data/build_inputs.json" className="link">build record</a>{' '}
               lists every source file the build read, with a checksum (and its size, for the Department of Education
               files), and a SHA-256 checksum of every other published data file (everything under /data/).
