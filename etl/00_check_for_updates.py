@@ -2239,6 +2239,32 @@ def upstream_main() -> int:
     return 0
 
 
+def live_main() -> int:
+    """--live-only: verify committed build record, origin/main, and both live sites."""
+    print("=" * 60)
+    print("Checking that the committed build is on origin/main and served by both live sites")
+    print(f"({SITE_RECORD}); raw files and upstream DOE/NCES listings are not used")
+    print("=" * 60)
+    try:
+        check_release()
+    except Exception as e:
+        report("ERROR", f"check_release stopped unexpectedly: {e!r}")
+        traceback.print_exc()
+
+    kinds = [k for k, _ in findings]
+    print("\n" + "=" * 60)
+    if "ERROR" in kinds:
+        print(f"RESULT: {kinds.count('ERROR')} check(s) could not be completed, so live status is UNKNOWN.")
+        return 2
+    if "NEW" in kinds or "CHANGED" in kinds:
+        print(f"RESULT: {kinds.count('NEW')} new and {kinds.count('CHANGED')} changed or stale item(s) on the live sites.")
+        return 1
+    print("RESULT: Both live sites serve the committed build (record, audit.json and every site file checked).")
+    if REMOVED_UNSURE:
+        print("        Not verified: that files earlier builds held are gone from the live sites (shallow clone).")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     global LOCAL_ONLY, UPSTREAM_ONLY
     parser = argparse.ArgumentParser(description="Check for newer DOE and NCES data, and whether the "
@@ -2250,10 +2276,15 @@ def main(argv: list[str] | None = None) -> int:
                       help="only ask DOE and NCES whether they publish data newer than, or re-issued from, the "
                            "files the build record (frontend/public/data/build_inputs.json) names; needs no raw "
                            "files, local build, git or live sites")
+    mode.add_argument("--live-only", action="store_true",
+                      help="only check that the committed build record is on origin/main and served file-for-file "
+                           "by both live sites; needs no raw files or upstream DOE/NCES checks")
     args = parser.parse_args([] if argv is None else argv)
     LOCAL_ONLY, UPSTREAM_ONLY = args.local_only, args.upstream_only
     if UPSTREAM_ONLY:
         return upstream_main()
+    if args.live_only:
+        return live_main()
 
     print("=" * 60)
     print("Checking upstream sources for newer data")

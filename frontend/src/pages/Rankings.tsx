@@ -773,40 +773,61 @@ export default function Rankings() {
                   <thead>
                     {table.getHeaderGroups().map((headerGroup) => (
                       <tr key={headerGroup.id}>
-                        {headerGroup.headers.map((header) => (
-                          <th
-                            key={header.id}
-                            className={cn(
-                              COLUMN_CLASS[header.column.id],
-                              'cursor-pointer select-none hover:text-ink',
-                              header.column.getIsSorted() && 'text-ink'
-                            )}
-                            onClick={header.column.getToggleSortingHandler()}
-                            aria-sort={
-                              header.column.getIsSorted() === 'asc' ? 'ascending'
-                                : header.column.getIsSorted() === 'desc' ? 'descending'
-                                : undefined
-                            }
-                          >
-                            <div className={cn(
-                              'flex items-center gap-1',
-                              NUMERIC_COLUMNS.has(header.column.id) && 'flex-row-reverse',
-                              header.column.id === 'compare' && 'justify-center'
-                            )}>
+                        {headerGroup.headers.map((header) => {
+                          const canSort = header.column.getCanSort()
+                          const sorted = header.column.getIsSorted()
+                          const inner = (
+                            <>
                               {flexRender(
                                 header.column.columnDef.header,
                                 header.getContext()
                               )}
-                              {header.column.getIsSorted() === 'asc' ? (
+                              {sorted === 'asc' ? (
                                 <ChevronUp className="w-4 h-4" aria-hidden="true" />
-                              ) : header.column.getIsSorted() === 'desc' ? (
+                              ) : sorted === 'desc' ? (
                                 <ChevronDown className="w-4 h-4" aria-hidden="true" />
-                              ) : header.column.id !== 'compare' ? (
-                                <div className="w-4 h-4" />
+                              ) : canSort ? (
+                                <span className="w-4 h-4 inline-block" aria-hidden="true" />
                               ) : null}
-                            </div>
-                          </th>
-                        ))}
+                            </>
+                          )
+                          return (
+                            <th
+                              key={header.id}
+                              className={cn(
+                                COLUMN_CLASS[header.column.id],
+                                sorted && 'text-ink'
+                              )}
+                              aria-sort={
+                                canSort
+                                  ? sorted === 'asc' ? 'ascending'
+                                    : sorted === 'desc' ? 'descending'
+                                    : 'none'
+                                  : undefined
+                              }
+                            >
+                              {canSort ? (
+                                <button
+                                  type="button"
+                                  onClick={header.column.getToggleSortingHandler()}
+                                  className={cn(
+                                    'flex w-full items-center gap-1 cursor-pointer select-none hover:text-ink text-left',
+                                    NUMERIC_COLUMNS.has(header.column.id) && 'flex-row-reverse text-right'
+                                  )}
+                                >
+                                  {inner}
+                                </button>
+                              ) : (
+                                <div className={cn(
+                                  'flex items-center gap-1',
+                                  header.column.id === 'compare' && 'justify-center'
+                                )}>
+                                  {inner}
+                                </div>
+                              )}
+                            </th>
+                          )
+                        })}
                       </tr>
                     ))}
                   </thead>
